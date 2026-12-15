@@ -1,7 +1,7 @@
-![Duoc UC](https://www.duoc.cl/wp-content/uploads/2022/09/logo-0.png)
-# 🏔️ Llanquihue Tour – Modelo de personas (Semana 3)
+# 🏔️ Llanquihue Tour – Interfaces, polimorfismo y estructuras dinámicas (Semana 8)
 
 ## 👤 Autor del proyecto
+
 - **Nombre completo:** José Amaro Cárdenas Manterola
 - **Sección:** [Escribe aquí tu sección]
 - **Carrera:** Analista Programador Computacional
@@ -10,27 +10,62 @@
 ---
 
 ## 📘 Descripción general del sistema
-Prototipo en Java para **Llanquihue Tour**, agencia de turismo ubicada en Llanquihue (Región de Los Lagos). La agencia gestiona hoy a sus clientes, guías y proveedores de forma manual y desordenada; este proyecto propone un **modelo de clases** que representa a esas personas de forma estructurada, validada y reutilizable, como base para futuras fases del sistema.
 
-Se aplican los principios de **encapsulamiento**, **herencia** y **composición**, con el código organizado en paquetes.
+Prototipo en Java para **Llanquihue Tour**, agencia de turismo ubicada en Llanquihue (Región de Los Lagos). En esta versión el sistema deja de manejar solo personas y pasa a gestionar **distintas entidades de la agencia** (guías turísticos, clientes, colaboradores externos y vehículos) desde **una misma colección**.
+
+Para lograrlo se aplican estos conceptos:
+
+- **Interfaz** (`Registrable`): un contrato común que obliga a toda entidad a tener su propio `mostrarResumen()`.
+- **Herencia**: `GuiaTuristico`, `Cliente` y `ColaboradorExterno` heredan de la clase abstracta `Persona`.
+- **Polimorfismo**: una sola lista `ArrayList<Registrable>` guarda objetos de clases distintas y se recorre de forma uniforme.
+- **`instanceof`**: durante el recorrido se identifica el tipo real de cada objeto para aplicar lógica específica.
+- **Interfaz gráfica** con `JOptionPane`: permite ingresar nuevas entidades y ver todos los registros.
 
 ---
 
 ## 🧱 Estructura del proyecto
 
-```plaintext
+```
 📁 src/
-├── app/
-│   └── Main.java                  # Clase principal: crea objetos y los muestra por consola
 ├── model/
-│   ├── Persona.java               # Clase base: nombre, edad, rut y dirección
-│   ├── Direccion.java             # Composición: calle, ciudad y región
-│   ├── Rut.java                   # Composición: RUT con validación de dígito verificador
-│   ├── Cliente.java               # Hereda de Persona: nacionalidad y tour contratado
-│   ├── Guia.java                  # Hereda de Persona: idioma y tarifa por hora
-│   └── Proveedor.java             # Hereda de Persona: empresa y tipo de servicio
-└── util/
-    └── RutInvalidoException.java  # Excepción propia para RUT inválidos
+│   ├── Registrable.java          # Interfaz: contrato común con mostrarResumen()
+│   ├── Persona.java              # Clase base abstracta: nombre, rut, edad y dirección
+│   ├── Direccion.java            # Composición: calle, ciudad y región
+│   ├── GuiaTuristico.java        # Hereda de Persona: idioma y tarifa por hora
+│   ├── Cliente.java              # Hereda de Persona: tour contratado
+│   ├── ColaboradorExterno.java   # Hereda de Persona: empresa y servicio que presta
+│   └── Vehiculo.java             # Implementa Registrable: patente, tipo y capacidad
+├── data/
+│   └── GestorEntidades.java      # Colección ArrayList<Registrable> y recorrido con instanceof
+└── ui/
+    └── Main.java                 # Clase principal: menú gráfico con JOptionPane
+```
+
+---
+
+## 🧩 Clases e interfaces utilizadas
+
+| Elemento | Tipo | Paquete | Descripción |
+|---|---|---|---|
+| `Registrable` | Interfaz | `model` | Declara `mostrarResumen()`, el contrato común de todas las entidades |
+| `Persona` | Clase abstracta | `model` | Base de las personas. Implementa `Registrable` y valida el RUT (módulo 11) |
+| `Direccion` | Clase | `model` | Calle, ciudad y región (composición dentro de `Persona`) |
+| `GuiaTuristico` | Clase | `model` | Guía con idioma y tarifa por hora. Hereda de `Persona` |
+| `Cliente` | Clase | `model` | Cliente con el tour que contrató. Hereda de `Persona` |
+| `ColaboradorExterno` | Clase | `model` | Proveedor externo con empresa y servicio. Hereda de `Persona` |
+| `Vehiculo` | Clase | `model` | Vehículo con patente, tipo y capacidad. No es persona, pero implementa `Registrable` |
+| `GestorEntidades` | Clase | `data` | Guarda todo en un `ArrayList<Registrable>` y genera el listado diferenciando por tipo con `instanceof` |
+| `Main` | Clase | `ui` | Menú gráfico para ingresar y visualizar entidades |
+
+### Jerarquía
+
+```
+Registrable (interfaz)
+├── Persona (abstracta)
+│   ├── GuiaTuristico
+│   ├── Cliente
+│   └── ColaboradorExterno
+└── Vehiculo
 ```
 
 ---
@@ -39,51 +74,57 @@ Se aplican los principios de **encapsulamiento**, **herencia** y **composición*
 
 1. Clona el repositorio desde GitHub:
 
-```bash
+```
 git clone https://github.com/jacmant/LlanquihueTourSumativa.git
 ```
 
-2. Abre el proyecto en IntelliJ IDEA (JDK 17 o superior).
+2. Abre el proyecto en IntelliJ IDEA (**JDK 17 o superior**, porque se usa `instanceof` con patrón).
 
-3. Ejecuta `Main.java` desde el paquete `app` (clic derecho → *Run 'Main.main()'*).
+3. Ejecuta la clase principal `Main.java` desde el paquete `ui` (clic derecho → *Run 'Main.main()'*).
 
 **Por terminal** (desde la raíz del proyecto):
 
-```bash
-javac -encoding UTF-8 -d out src/util/*.java src/model/*.java src/app/Main.java
-java -cp out app.Main
+```
+javac -encoding UTF-8 -d out src/model/*.java src/data/*.java src/ui/*.java
+java -cp out ui.Main
 ```
 
 ---
 
-## 🖥️ Salida esperada por consola
+## 🖥️ Cómo se usa
 
-```plaintext
-=== Llanquihue Tour: registro de personas ===
-[Cliente] Camila Vargas | RUT: 12.345.678-5 | Edad: 34 | Dirección: Av. Vicente Pérez Rosales 450, Llanquihue, Los Lagos | Nacionalidad: Chilena | Tour: Paseo lacustre por el Lago Llanquihue
-[Guía] Luis Soto | RUT: 11.111.111-1 | Edad: 41 | Dirección: Calle Errázuriz 123, Puerto Varas, Los Lagos | Idioma: Inglés | Tarifa por hora: $15000
-[Guía] Marta Rojas | RUT: 22.222.222-2 | Edad: 29 | Dirección: Av. Philippi 880, Frutillar, Los Lagos | Idioma: Alemán | Tarifa por hora: $18000
-[Proveedor] Pedro Muñoz | RUT: 15.432.109-8 | Edad: 52 | Dirección: Camino a Ensenada km 2, Puerto Varas, Los Lagos | Empresa: Transportes Lago Sur | Servicio: Transporte
+Al ejecutar el programa se abre un menú con estas opciones:
 
---- Probando un setter ---
-Nueva tarifa de Luis Soto: $16500
-Ciudad del cliente: Llanquihue
+- **Nuevo guía:** pide nombre, RUT, edad, dirección, idioma y tarifa por hora.
+- **Nuevo vehículo:** pide patente, tipo y capacidad.
+- **Nuevo colaborador:** pide nombre, RUT, edad, dirección, empresa y servicio.
+- **Ver registros:** muestra todas las entidades guardadas (también las imprime por consola).
+- **Salir:** cierra el programa.
 
---- Solo los guías ---
-Luis Soto habla Inglés
-Marta Rojas habla Alemán
-
---- Probando validaciones ---
-Error de RUT: El dígito verificador no corresponde: 12.345.678-9
-Error de edad: La edad debe estar entre 0 y 120
-```
+El sistema parte con cuatro registros de ejemplo y valida los datos ingresados: no acepta campos vacíos, números inválidos ni RUT con dígito verificador incorrecto.
 
 ---
 
+## 📋 Salida esperada (opción "Ver registros")
 
-**Repositorio GitHub:** https://github.com/jacmant/LlanquihueTourSumativa
+```
+[Guía] Luis Soto | Idioma: Inglés
+   -> Disponible para tours en Inglés
+[Cliente] Camila Vargas | Tour: Paseo lacustre
+   -> Confirmar reserva: Paseo lacustre
+[Colaborador] Marta Rojas | Empresa: Transportes Lago Sur | Servicio: Traslados
+   -> Coordinar con Transportes Lago Sur
+[Vehículo] Minibús | Patente: ABCD12 | Capacidad: 18
+   -> Apto para grupos grandes
+```
 
-**Fecha de entrega:** [09/11/2026]
+La primera línea de cada entidad sale de `mostrarResumen()` (común a todas). La línea con `->` depende del tipo real del objeto y se obtiene con `instanceof`.
+
+---
+
+**Repositorio GitHub:** [https://github.com/jacmant/LlanquihueTourSumativa](https://github.com/jacmant/LlanquihueTourSumativa)
+
+**Fecha de entrega:** [Escribe aquí la fecha de entrega]
 
 ---
 
